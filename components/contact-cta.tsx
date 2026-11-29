@@ -1,17 +1,24 @@
-import { ArrowRight, Play } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
-export function ContactCta() {
+type ContactCtaProps = { title?: string; text?: string; action?: string; href?: string };
+
+export function ContactCta({
+  title = 'Ready to build something?',
+  text = 'Tell us what you are working on. A founder reads every message.',
+  action = 'Get started',
+  href = '/contact',
+}: ContactCtaProps) {
   return (
-    <section className="contact-cta shell" id="contact" tabIndex={-1}>
-      <div className="cta-copy">
-        <h2>Ready to Build<br />Something <em>Amazing?</em></h2>
-        <p>Let&apos;s turn your ideas into powerful digital solutions. We&apos;re just one click away.</p>
+    <section aria-labelledby="cta-heading" className="cta-band shell" id="contact" tabIndex={-1}>
+      <svg aria-hidden="true" className="cta-band-mark" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" fill="none" r="14" stroke="currentColor" strokeDasharray="70 18" strokeWidth="5" />
+      </svg>
+      <div>
+        <h2 id="cta-heading">{title}</h2>
+        <p>{text}</p>
       </div>
-      <div className="showreel" aria-hidden="true"><span><Play size={20} fill="currentColor" /></span> Play Showreel</div>
-      <div className="cta-action">
-        <h2 className="sr-only">Start a project with Cinqode</h2>
-        <a className="primary-button" href="mailto:hello@cinqode.com">Get Started <ArrowRight aria-hidden="true" size={17} /></a>
-      </div>
+      <Link className="btn" href={href}>{action} <ArrowRight aria-hidden="true" size={16} /></Link>
     </section>
   );
 }

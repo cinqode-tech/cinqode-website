@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { ContactCta } from '@/components/contact-cta';
 import { Footer } from '@/components/footer';
 import { ServiceGrid } from '@/components/service-grid';
 import { SiteHeader } from '@/components/site-header';
+import { services } from '@/lib/services-data';
 
 export const metadata: Metadata = {
   title: 'Services — Cinqode',
@@ -14,14 +16,17 @@ export default function ServicesPage() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
-        <section className="services-page section shell">
-          <p className="section-kicker">Cinqode — Creative &amp; Development Services</p>
-          <div className="section-heading">
-            <h1>All Our Services</h1>
-            <p>Everything Cinqode builds and supports, from AI-powered products to day-to-day infrastructure.</p>
-          </div>
+        <section className="shell">
+          <header className="page-head">
+            <p className="mono">Services · {services.length}</p>
+            <h1>Everything we build and run.</h1>
+            <p className="page-head-lead">
+              From AI-powered products to day-to-day infrastructure. Open a service to see what it covers and what you get.
+            </p>
+          </header>
           <ServiceGrid />
         </section>
+        <ContactCta action="Ask us" text="Describe the problem. We will tell you what fits and what does not." title="Not sure which one?" />
       </main>
       <Footer />
     </>
