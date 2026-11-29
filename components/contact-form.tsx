@@ -85,7 +85,7 @@ export function ContactForm() {
         </fieldset>
 
         <div className="contact-form-footer">
-          <button className="contact-submit" type="submit">
+          <button className="btn btn-primary contact-submit" type="submit">
             Send Project Brief
             <Send aria-hidden="true" size={16} />
           </button>

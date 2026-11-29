@@ -1,20 +1,25 @@
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { HeroArtwork } from './hero-artwork';
+import { HeroRing } from './hero-ring';
+import { TorchLight } from './torch-light';
 
 export function Hero() {
   return (
     <section className="hero shell" id="home" tabIndex={-1}>
+      <TorchLight />
       <div className="hero-copy">
-        <p className="eyebrow"><span aria-hidden="true" /> We Code. You Grow.</p>
-        <h1>We Build Digital{' '}<br />Solutions That{' '}<br /><em>Move</em>{' '}You Forward.</h1>
-        <p className="hero-description">Cinqode helps businesses and brands unlock their full potential with smart, scalable and future-ready digital solutions.</p>
+        <p className="pill mono"><i aria-hidden="true" />We code. You grow.</p>
+        <h1>Five crafts.<br />One team.<br /><em>Shipped.</em></h1>
+        <p className="hero-lead">
+          Cinqode brings AI, web and mobile, infrastructure, design and support under one roof, so the people who
+          plan your product are the people who build and run it.
+        </p>
         <div className="hero-actions">
-          <Link className="primary-button" href="/services">Explore Services <ArrowRight aria-hidden="true" size={17} /></Link>
-          <a className="secondary-button" href="#work">View Our Work <Play aria-hidden="true" size={13} fill="currentColor" /></a>
+          <Link className="btn btn-primary" href="#services">Explore services <ArrowRight aria-hidden="true" size={16} /></Link>
+          <Link className="btn" href="/contact">Start a project</Link>
         </div>
       </div>
-      <HeroArtwork />
+      <HeroRing />
     </section>
   );
 }

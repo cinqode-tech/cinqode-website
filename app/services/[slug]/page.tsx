@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ContactCta } from '@/components/contact-cta';
 import { Footer } from '@/components/footer';
 import { SiteHeader } from '@/components/site-header';
 import { getServiceBySlug, services } from '@/lib/services-data';
@@ -37,21 +38,20 @@ export default async function ServicePage({ params }: ServicePageProps) {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
-        <article className="service-page section shell">
+        <article className="service-page shell">
           <Link className="service-back" href="/services">
             <ArrowLeft aria-hidden="true" size={16} strokeWidth={2} />
             All services
           </Link>
 
           <header className="service-hero">
-            <div className="service-hero-copy">
-              <p className="section-kicker">Cinqode — Service</p>
+            <div>
+              <p className="mono">Service</p>
               <h1>{service.name}</h1>
               <p className="service-hero-lead">{service.description}</p>
-              <div className="service-tags">{service.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-              <Link className="service-detail-link" href="/#contact">
-                Get a quote
-                <span aria-hidden="true"><ArrowUpRight size={18} strokeWidth={1.8} /></span>
+              <div className="tags">{service.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+              <Link className="btn btn-primary" href="/contact">
+                Get a quote <ArrowUpRight aria-hidden="true" size={16} />
               </Link>
             </div>
             <div className="service-hero-media">
@@ -65,19 +65,19 @@ export default async function ServicePage({ params }: ServicePageProps) {
             </div>
           </header>
 
-          <section className="service-overview">
+          <section className="service-block">
             <h2>Overview</h2>
             <div className="service-overview-copy">
               {service.overview.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
           </section>
 
-          <section className="service-included">
+          <section className="service-block">
             <h2>What&apos;s included</h2>
             <div className="service-feature-grid">
               {service.features.map((feature, index) => (
                 <article className="service-feature" key={feature.title}>
-                  <span className="service-feature-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span aria-hidden="true" className="service-feature-index mono">{String(index + 1).padStart(2, '0')}</span>
                   <h3>{feature.title}</h3>
                   <p>{feature.description}</p>
                 </article>
@@ -86,7 +86,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
           </section>
 
           {service.types ? (
-            <section className="service-types">
+            <section className="service-block">
               <h2>{service.types.heading}</h2>
               <div className="service-feature-grid">
                 {service.types.items.map((item) => (
@@ -99,7 +99,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
             </section>
           ) : null}
 
-          <section className="service-more">
+          <section className="service-block">
             <h2>Explore more services</h2>
             <div className="service-more-list">
               {otherServices.map((item) => (
@@ -111,6 +111,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
             </div>
           </section>
         </article>
+        <ContactCta action="Get a quote" text={`Tell us what you need from ${service.name}. We reply with a plan and a price range.`} title="Let's scope it." />
       </main>
       <Footer />
     </>

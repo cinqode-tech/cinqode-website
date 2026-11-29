@@ -4,7 +4,7 @@ test('renders the Cinqode homepage landmark and value proposition', async ({ pag
   await page.goto('/');
   await expect(page).toHaveTitle(/Cinqode/);
   await expect(page.getByRole('main')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('We Build Digital Solutions');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Five crafts');
 });
 
 test('offers a skip link and exposes a labelled main navigation', async ({ page }) => {
@@ -14,33 +14,58 @@ test('offers a skip link and exposes a labelled main navigation', async ({ page 
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 });
 
-test('keeps the desktop navigation centered in a rounded capsule', async ({ page }) => {
+test('marks the current page in the main navigation', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  await page.goto('/services/erp');
+  await expect(nav.getByRole('link', { name: 'Services' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('collapses the header into a floating pill after scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
-  const box = await navigation.boundingBox();
-  expect(Math.abs((box!.x + box!.width / 2) - 720)).toBeLessThan(4);
-  expect(await navigation.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopLeftRadius))).toBeGreaterThanOrEqual(24);
+  const header = page.locator('.site-header');
+  await expect(header).not.toHaveClass(/is-stuck/);
+  await expect(header).toHaveCSS('border-bottom-width', '0px');
+
+  // Wait for hydration (the particle hero only starts client-side) so the scroll listener is attached.
+  await expect(page.getByTestId('hero-ring')).toHaveClass(/is-ready/, { timeout: 10_000 });
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+  await expect(header).toHaveClass(/is-stuck/);
+  const inner = page.locator('.header-inner');
+  await expect(inner).toHaveCSS('max-width', '1040px');
+  await expect.poll(() => inner.evaluate((el) => el.getBoundingClientRect().width), { timeout: 5_000 }).toBeLessThanOrEqual(1041);
+  await expect(inner).toHaveCSS('border-top-left-radius', '99px');
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(header).not.toHaveClass(/is-stuck/);
 });
 
-test('keeps the header free of a bottom divider while preserving the nav capsule', async ({ page }) => {
+test('header call to action goes to the contact page', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.site-header')).toHaveCSS('border-bottom-width', '0px');
-  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCSS('border-top-left-radius', '999px');
-});
-
-test('removes the redundant start a project link from both navigations', async ({ page }) => {
-  await page.goto('/');
-  const desktopNavigation = page.getByRole('navigation', { name: 'Main navigation' });
-  await expect(desktopNavigation.getByRole('link', { name: 'Start a project' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: "Let's Talk" }).first()).toHaveAttribute('href', '#contact');
+  await expect(page.locator('.header-actions').getByRole('link', { name: "Let's talk" })).toHaveAttribute('href', '/contact');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Open menu' }).click();
   const mobileNavigation = page.getByRole('navigation', { name: 'Mobile navigation' });
-  await expect(mobileNavigation.getByRole('link', { name: 'Start a project' })).toHaveCount(0);
-  await expect(mobileNavigation.getByRole('link', { name: "Let's Talk" })).toHaveAttribute('href', '#contact');
+  await expect(mobileNavigation.getByRole('link', { name: "Let's talk" })).toHaveAttribute('href', '/contact');
+});
+
+test('switches between light and dark themes and remembers the choice', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const html = page.locator('html');
+  await page.getByRole('button', { name: 'Switch colour theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('.brand-mark-dark').first()).toBeVisible();
+
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Switch colour theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('.brand-mark-light').first()).toBeVisible();
 });
 
 test('keeps the mobile menu region available to its disclosure button', async ({ page }) => {
@@ -53,6 +78,16 @@ test('keeps the mobile menu region available to its disclosure button', async ({
   await expect(menu).toHaveAttribute('aria-controls', 'mobile-navigation');
   await menu.click();
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
+});
+
+test('opens and closes the mobile navigation with a named button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await expect(page.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('uses the supplied Cinqode wordmark in the site branding', async ({ page }) => {
@@ -68,114 +103,54 @@ test('uses the supplied Cinqode icon as the browser favicon', async ({ page }) =
   await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', /\/icon\.png(?:\?|$)/);
 });
 
-test('hero CTAs navigate to the intended sections', async ({ page }) => {
+test('hero CTAs point to services and the contact page', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Explore Services' })).toHaveAttribute('href', '#services');
-  await expect(page.getByRole('link', { name: 'View Our Work' })).toHaveAttribute('href', '#work');
+  await expect(page.getByRole('link', { name: 'Explore services' })).toHaveAttribute('href', '#services');
+  await expect(page.getByRole('link', { name: 'Start a project' })).toHaveAttribute('href', '/contact');
 });
 
-test('offers an interactive service selector and complete stats', async ({ page }) => {
+test('hero particles start on the logo, then spell each discipline in turn', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 2, name: 'Our Services' })).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveCount(10);
-  await page.getByRole('tab', { name: 'Graphic Design' }).click();
-  await expect(page.getByRole('tab', { name: 'Graphic Design' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText(/Make your brand stand out/)).toBeVisible();
-  await expect(page.locator('.stats dl')).toContainText('98%');
-  await expect(page.getByText('Client Satisfaction')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: /Ready to Build Something Amazing/i })).toBeVisible();
+  const hero = page.getByTestId('hero-ring');
+  await expect(hero).toHaveClass(/is-ready/, { timeout: 10_000 });
+  await expect(hero.locator('.ring-title')).toHaveText('Five crafts, one team');
+  // Logo hold + scatter is about 3.5 s before the first word forms.
+  await expect(hero.locator('.ring-title')).toHaveText('AI', { timeout: 8_000 });
+  await expect(hero.getByRole('button', { name: 'AI' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('replaces the service detail panel when a new service is selected', async ({ page }) => {
-  await page.goto('/#services');
-  const detail = page.getByTestId('service-detail');
-  await expect(detail).toHaveAttribute('data-service', 'AI Chatbot');
-
-  await page.getByRole('tab', { name: 'Graphic Design' }).click();
-  await expect(detail).toHaveAttribute('data-service', 'Graphic Design');
-  await expect(detail.getByText(/Make your brand stand out/)).toBeVisible();
-});
-
-test('updates the service preview image for the selected service', async ({ page }) => {
-  await page.goto('/#services');
-  const preview = page.getByTestId('service-detail').getByRole('img');
-  await expect(preview).toHaveAttribute('src', /ai-chatbot-preview/);
-
-  await page.getByRole('tab', { name: 'Graphic Design' }).click();
-  await expect(preview).toHaveAttribute('src', /graphic-design-preview/);
-});
-
-test('keeps the services selector usable on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#services');
-  await page.getByRole('tab', { name: 'Graphic Design' }).click();
-  await expect(page.getByRole('tab', { name: 'Graphic Design' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText(/Make your brand stand out/)).toBeVisible();
-  expect(await page.locator('.services-list').evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
-});
-
-test('opens and closes the mobile navigation with a named button', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('hero chips jump the particles to a discipline', async ({ page }) => {
   await page.goto('/');
-  const menu = page.getByRole('button', { name: 'Open menu' });
-  await menu.click();
-  await expect(page.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
+  const hero = page.getByTestId('hero-ring');
+  await expect(hero).toHaveClass(/is-ready/, { timeout: 10_000 });
+  await hero.getByRole('button', { name: 'Cloud & Server' }).click();
+  await expect(hero.locator('.ring-title')).toHaveText('Cloud & Server', { timeout: 4_000 });
+  await expect(hero.getByRole('button', { name: 'Cloud & Server' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('keeps navigation targets usable with the sticky header', async ({ page }) => {
+test('expands service rows and shows stats and the closing call to action', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('section#contact')).toHaveCount(1);
+  const details = page.getByTestId('service-detail');
+  await expect(details).toHaveCount(1);
+  await expect(details).toHaveAttribute('data-service', 'AI Chatbot');
 
-  for (const link of await page.locator('.desktop-nav a').all()) {
-    const box = await link.boundingBox();
-    expect(box?.width).toBeGreaterThanOrEqual(24);
-    expect(box?.height).toBeGreaterThanOrEqual(24);
-  }
+  await page.getByRole('button', { name: /Mobile App/ }).click();
+  await expect(page.getByRole('button', { name: /Mobile App/ })).toHaveAttribute('aria-expanded', 'true');
+  // The previous panel animates closed, so wait for it to leave before checking the open one.
+  await expect(details).toHaveCount(1);
+  await expect(details).toHaveAttribute('data-service', 'Mobile App');
+  await expect(details.getByText(/Useful mobile products/)).toBeVisible();
+
+  await expect(page.locator('.ledger')).toContainText('98%');
+  await expect(page.getByText('Client satisfaction')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Ready to build something?' })).toBeVisible();
 });
 
-test('moves focus to the selected mobile navigation destination', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Services' }).click();
-  await expect(page.locator('section#services')).toBeFocused();
-});
-
-test('keeps desktop hero decoration inside its visual boundary', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1200 });
-  await page.goto('/');
-  const hero = await page.locator('.hero').boundingBox();
-
-  for (const selector of ['.hero-object', '.orbit-a', '.orbit-b', '.tag-cloud']) {
-    const box = await page.locator(selector).boundingBox();
-    expect(box?.x).toBeGreaterThanOrEqual(hero!.x);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(hero!.x + hero!.width + 1);
-  }
-
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-});
-
-test('uses fluid desktop gutters without losing narrow-screen reflow', async ({ page }) => {
-  await page.setViewportSize({ width: 1848, height: 1000 });
-  await page.goto('/');
-  const desktopShell = await page.locator('.header-inner.shell').boundingBox();
-  expect(desktopShell?.x).toBeLessThanOrEqual(96);
-
-  await page.setViewportSize({ width: 320, height: 844 });
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-});
-
-test('keeps left hero service labels close to the animated icon', async ({ page }) => {
-  await page.setViewportSize({ width: 1848, height: 1000 });
-  await page.goto('/');
-  const icon = await page.locator('.hero-object').boundingBox();
-
-  for (const selector of ['.tag-web', '.tag-design']) {
-    const tag = await page.locator(selector).boundingBox();
-    expect(icon!.x - (tag!.x + tag!.width)).toBeLessThanOrEqual(32);
+test('keeps the page free of horizontal scrolling from desktop to narrow phones', async ({ page }) => {
+  for (const width of [1920, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
 });

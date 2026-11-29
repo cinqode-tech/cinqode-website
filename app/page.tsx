@@ -1,10 +1,11 @@
 import { ContactCta } from '@/components/contact-cta';
 import { Footer } from '@/components/footer';
 import { Hero } from '@/components/hero';
+import { Process } from '@/components/process';
 import { Services } from '@/components/services';
 import { SiteHeader } from '@/components/site-header';
 import { Stats } from '@/components/stats';
-import { TrustStrip } from '@/components/trust-strip';
+import { services } from '@/lib/services-data';
 
 export default function Home() {
   return (
@@ -13,9 +14,9 @@ export default function Home() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
         <Hero />
-        <TrustStrip />
-        <Services />
         <Stats />
+        <Services items={services.slice(0, 5)} />
+        <Process />
         <ContactCta />
       </main>
       <Footer />
