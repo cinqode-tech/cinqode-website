@@ -5,7 +5,14 @@ import { Process } from '@/components/process';
 import { Services } from '@/components/services';
 import { SiteHeader } from '@/components/site-header';
 import { Stats } from '@/components/stats';
+import { pageMetadata, SITE_DESCRIPTION } from '@/lib/seo';
 import { services } from '@/lib/services-data';
+
+export const metadata = pageMetadata({
+  title: 'Cinqode — Digital Product Engineering',
+  description: SITE_DESCRIPTION,
+  path: '/',
+});
 
 // Stats row is hidden for now. Set to true to bring it back (numbers live in lib/site-data.ts).
 const SHOW_STATS = false;

@@ -1,14 +1,15 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Cpu, CodeXml, Handshake, Palette, PenTool, Server, Sparkles, Target } from 'lucide-react';
 import { ContactCta } from '@/components/contact-cta';
 import { Footer } from '@/components/footer';
 import { SiteHeader } from '@/components/site-header';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'About — Cinqode',
   description: 'Four minds, one vision: the team behind Cinqode and how we build digital solutions that matter.',
-};
+  path: '/about',
+});
 
 const skills = [
   { icon: Cpu, label: 'AI & Automation' },
