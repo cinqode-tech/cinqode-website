@@ -1,15 +1,16 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { ContactCta } from '@/components/contact-cta';
 import { Footer } from '@/components/footer';
 import { SiteHeader } from '@/components/site-header';
+import { pageMetadata } from '@/lib/seo';
 import { caseStudies } from '@/lib/work-data';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Work — Cinqode',
   description: 'Selected Cinqode projects: what we built, how we approached it, and what changed.',
-};
+  path: '/work',
+});
 
 export default function WorkPage() {
   return (

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ContactCta } from '@/components/contact-cta';
 import { Footer } from '@/components/footer';
 import { SiteHeader } from '@/components/site-header';
+import { pageMetadata } from '@/lib/seo';
 import { caseStudies, getCaseStudy } from '@/lib/work-data';
 
 export const dynamicParams = false;
@@ -18,7 +19,8 @@ export async function generateMetadata({ params }: CaseStudyPageProps): Promise<
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) return {};
-  return { title: `${study.title} — Cinqode`, description: study.summary };
+  // Sample case studies are kept out of search results until replaced with real projects.
+  return pageMetadata({ title: `${study.title} — Cinqode`, description: study.summary, path: `/work/${study.slug}`, noIndex: study.sample });
 }
 
 const flow = [

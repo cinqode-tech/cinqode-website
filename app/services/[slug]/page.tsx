@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { ContactCta } from '@/components/contact-cta';
 import { Footer } from '@/components/footer';
 import { SiteHeader } from '@/components/site-header';
+import { pageMetadata } from '@/lib/seo';
 import { getServiceBySlug, services } from '@/lib/services-data';
 
 export const dynamicParams = false;
@@ -20,10 +21,7 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
   const { slug } = await params;
   const service = getServiceBySlug(slug);
   if (!service) return {};
-  return {
-    title: `${service.name} — Cinqode`,
-    description: service.description,
-  };
+  return pageMetadata({ title: `${service.name} — Cinqode`, description: service.description, path: `/services/${service.slug}` });
 }
 
 export default async function ServicePage({ params }: ServicePageProps) {

@@ -1,14 +1,15 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Check, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { ContactForm } from '@/components/contact-form';
 import { Footer } from '@/components/footer';
 import { SiteHeader } from '@/components/site-header';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Contact — Cinqode',
   description: 'Tell us what you are working on and we will come back with a clear plan and a quote.',
-};
+  path: '/contact',
+});
 
 const details = [
   { icon: Mail, label: 'Email', lines: ['hello@cinqode.com'], href: 'mailto:hello@cinqode.com' },
