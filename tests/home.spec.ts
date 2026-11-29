@@ -128,7 +128,7 @@ test('hero chips jump the particles to a discipline', async ({ page }) => {
   await expect(hero.getByRole('button', { name: 'Cloud & Server' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('expands service rows and shows stats and the closing call to action', async ({ page }) => {
+test('expands service rows and shows the closing call to action', async ({ page }) => {
   await page.goto('/');
   const details = page.getByTestId('service-detail');
   await expect(details).toHaveCount(1);
@@ -141,8 +141,8 @@ test('expands service rows and shows stats and the closing call to action', asyn
   await expect(details).toHaveAttribute('data-service', 'Mobile App');
   await expect(details.getByText(/Useful mobile products/)).toBeVisible();
 
-  await expect(page.locator('.ledger')).toContainText('98%');
-  await expect(page.getByText('Client satisfaction')).toBeVisible();
+  // The stats row is hidden for now (SHOW_STATS in app/page.tsx).
+  await expect(page.locator('.ledger')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 2, name: 'Ready to build something?' })).toBeVisible();
 });
 

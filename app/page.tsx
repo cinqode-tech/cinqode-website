@@ -7,6 +7,9 @@ import { SiteHeader } from '@/components/site-header';
 import { Stats } from '@/components/stats';
 import { services } from '@/lib/services-data';
 
+// Stats row is hidden for now. Set to true to bring it back (numbers live in lib/site-data.ts).
+const SHOW_STATS = false;
+
 export default function Home() {
   return (
     <>
@@ -14,7 +17,7 @@ export default function Home() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
         <Hero />
-        <Stats />
+        {SHOW_STATS ? <Stats /> : null}
         <Services items={services.slice(0, 5)} />
         <Process />
         <ContactCta />
